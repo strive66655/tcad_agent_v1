@@ -3,6 +3,7 @@ import argparse
 import csv
 import json
 import math
+import sys
 import uuid
 from datetime import datetime
 from pathlib import Path
@@ -12,6 +13,8 @@ from config import (TARGET_FILE, CALIBRATION_DIR, LOWER_MU, UPPER_MU,
 from tcad.data_io import write_iv_csv
 from tcad.loss import read_iv_csv
 from tcad.optimizer import optimize_parameter
+from tcad.visualization import generate_plots
+
 
 def main():
     from tcad.simulator import simulate, check_connection
@@ -69,6 +72,8 @@ def main():
             points=args.points, rounds=args.rounds, on_result=record
         )
 
+    write_iv_csv(target_rows, result_dir / "target_iv.csv")
+    write_iv_csv(evaluated[0]["rows"], result_dir / "initial_iv.csv")
     write_iv_csv(best["rows"], result_dir / "best_iv.csv")
     summary = {
         "parameter": "mumax_As",
@@ -86,6 +91,14 @@ def main():
     print("\n校准完成")
     print(json.dumps(summary, indent=2, ensure_ascii=False))
     print("结果目录:", result_dir)
+    # 数值结果已经保存，绘图环境异常时可单独重绘。
+    try:
+        print("图片目录:", generate_plots(result_dir))
+    except ImportError as exc:
+        print(f"无法加载绘图依赖，请检查 Matplotlib（python -m pip install matplotlib）。{exc}",
+              file=sys.stderr)
+    except (OSError, ValueError, RuntimeError) as exc:
+        print(f"绘图失败，校准数据已保留。{exc}", file=sys.stderr)
 
 
 if __name__ == "__main__":
