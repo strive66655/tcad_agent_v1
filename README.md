@@ -6,7 +6,7 @@
 
 ## 运行环境
 
-- Windows 端需要 Python 3.8+ 和 OpenSSH（`ssh`、`scp`），无需安装第三方 Python 包。
+- Windows 端需要 Python 3.8+ 和 OpenSSH（`ssh`、`scp`）。用 `python -m pip install matplotlib` 安装绘图依赖，未安装时仍会保存校准数据。
 - Linux 虚拟机需要可运行的 Sentaurus（`sdevice`、`svisual`）。工程目录中需有 `n9_fps.tdr`、`pp25_des.cmd` 和 `export_iv.tcl`。
 - 在 [config.py](config.py) 中核对虚拟机地址、用户名、工程目录和 Sentaurus 路径。当前配置对应 Vd = 0.05 V、Vg = 0～2.5 V，实际偏置由虚拟机中的 `pp25_des.cmd` 决定。
 
@@ -53,10 +53,23 @@ python -m scripts.run_calibration
 | --- | --- |
 | `summary.json` | 初值、最优参数、对应误差和仿真次数 |
 | `history.csv` | 每次评估的轮次、参数和 NRMSE |
-| `best_iv.csv` | 最优参数对应的 Id–Vg 曲线 |
+| `target_iv.csv`、`initial_iv.csv`、`best_iv.csv` | 当次目标、初始和最优曲线 |
+| `plots/` | 自动生成的四张 PNG 图 |
 | `simulations/` | 每次仿真的原始数据、清洗后曲线和运行状态 |
 
 `data/` 和 `results/` 默认不纳入 Git 版本管理。新克隆的项目需先准备目标曲线。
+
+### 可视化
+
+- `iv_comparison.png` 和 `iv_comparison_log.png` 对比 Target、Initial 和 Best。前者显示原始电流的正负，后者用对数轴显示电流绝对值，零值处留空。
+- `error_convergence.png` 显示每次仿真的 NRMSE 和历史最低误差。
+- `parameter_history.png` 显示每次仿真的 `mumax_As`，并标记初值和最优值。
+
+已有结果可离线重绘，将下方目录替换为实际运行目录。旧版结果需保留原目标文件和 `simulations/`。
+
+```powershell
+python -m tcad.visualization results/calibration/20261217_170423_95ed21
+```
 
 ## 常用命令
 
