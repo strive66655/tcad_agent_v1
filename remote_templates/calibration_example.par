@@ -1,0 +1,5 @@
+Material = "Silicon" {
+    PhuMob: {
+        mumax_As = 1000
+    }
+}
